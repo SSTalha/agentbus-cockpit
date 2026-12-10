@@ -273,7 +273,7 @@ function valueOf(c: Control, d: string | boolean): { v: unknown } | { error: str
     case "number": {
       const t = String(d).trim();
       const n = Number(t);
-      if (t === "" || !Number.isFinite(n) || n < 0 || (c.kind.whole && !Number.isInteger(n))) {
+      if (!PLAIN_NUMBER.test(t) || !Number.isFinite(n) || n < 0 || (c.kind.whole && !Number.isInteger(n))) {
         return { error: c.kind.whole ? "A whole number, 0 or more." : "A number, 0 or more." };
       }
       return { v: n };
@@ -286,6 +286,10 @@ function valueOf(c: Control, d: string | boolean): { v: unknown } | { error: str
     }
   }
 }
+
+// What a number box takes: digits with an optional point. Number() alone also
+// reads "0x10", "1e2" and "0b11".
+const PLAIN_NUMBER = /^(\d+\.?\d*|\.\d+)$/;
 
 const json = (p: Policy) => JSON.stringify(p, null, 2);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

@@ -529,6 +529,19 @@ describe('the Settings page', () => {
     expect(api.patchPolicy.mock.calls[0][0]).toEqual({ workspaces: { put_away_after_minutes: 45 } });
   });
 
+  it('takes a number only as plain digits', async () => {
+    const { api } = fakeApi();
+    const { container } = await render(<SettingsPage api={api} onBack={() => {}} />);
+    await flush();
+    await pick(container, '[data-part="limits"]');
+    const at = 'workspaces.put_away_after_minutes';
+    for (const text of ['0x10', '1e2', '0b11', '']) {
+      await setValue(container.querySelector(`input[name="${at}"]`), text);
+      expect(container.querySelector(`[data-key="${at}"] .form-error`)!.textContent).toBe('A whole number, 0 or more.');
+      expect(button(container, 'Save')!.disabled).toBe(true);
+    }
+  });
+
   it('refuses JSON that does not parse, and saves nothing when nothing changed', async () => {
     const { api } = fakeApi();
     const { container } = await render(<SettingsPage api={api} onBack={() => {}} />);

@@ -282,7 +282,7 @@ function valueOf(c: Control, d: string | boolean): { v: unknown } | { error: str
     case "percent": {
       const t = String(d).trim();
       const n = Number(t);
-      if (t === "" || !Number.isFinite(n) || n <= 0 || n > 100) return { error: "A share from 1 to 100." };
+      if (!PLAIN_NUMBER.test(t) || !Number.isFinite(n) || n <= 0 || n > 100) return { error: "A share from 1 to 100." };
       return { v: Math.round(n * 10) / 1000 };
     }
   }

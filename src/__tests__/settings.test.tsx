@@ -542,6 +542,18 @@ describe('the Settings page', () => {
     }
   });
 
+  it('shows a small saved number as plain digits, so it can be edited', async () => {
+    const { api, state } = fakeApi();
+    (state.policy as { limits: { max_cost_usd_per_tree: number } }).limits.max_cost_usd_per_tree = 0.0000001;
+    const { container } = await render(<SettingsPage api={api} onBack={() => {}} />);
+    await flush();
+    await pick(container, '[data-part="limits"]');
+    const at = 'limits.max_cost_usd_per_tree';
+    expect((container.querySelector(`input[name="${at}"]`) as HTMLInputElement).value).toBe('0.0000001');
+    await setValue(container.querySelector(`input[name="${at}"]`), '0.0000002');
+    expect(container.querySelector(`[data-key="${at}"] .form-error`)).toBeNull();
+  });
+
   it('refuses JSON that does not parse, and saves nothing when nothing changed', async () => {
     const { api } = fakeApi();
     const { container } = await render(<SettingsPage api={api} onBack={() => {}} />);
